@@ -83,6 +83,7 @@ func Provider() *schema.Provider {
 			"harbor_label":                  resourceLabel(),
 			"harbor_preheat_instance":       resourcePreheatInstance(),
 			"harbor_immutable_tag_rule":     resourceImmutableTagRule(),
+			"harbor_scanner":                resourceScanner(),
 		},
 		DataSourcesMap: map[string]*schema.Resource{
 			"harbor_project":               dataProject(),
@@ -93,6 +94,7 @@ func Provider() *schema.Provider {
 			"harbor_project_member_groups": dataProjectMemberGroups(),
 			"harbor_project_member_users":  dataProjectMemberUsers(),
 			"harbor_users":                 dataUsers(),
+			"harbor_scanner":               dataScanner(),
 		},
 
 		ConfigureFunc: providerConfigure,
