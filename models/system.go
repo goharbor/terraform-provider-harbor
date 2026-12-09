@@ -54,3 +54,15 @@ type ScannerBody struct {
 	CreateTime      time.Time `json:"create_time,omitempty"`
 	UpdateTime      time.Time `json:"update_time,omitempty"`
 }
+
+// ScannerBodyPost is sent without omitempty, as Harbor replaces every field of a scanner on update.
+type ScannerBodyPost struct {
+	Name             string `json:"name"`
+	Description      string `json:"description"`
+	URL              string `json:"url"`
+	Auth             string `json:"auth"`
+	AccessCredential string `json:"access_credential"`
+	SkipCertVerify   bool   `json:"skip_certVerify"`
+	UseInternalAddr  bool   `json:"use_internal_addr"`
+	Disabled         bool   `json:"disabled"`
+}
