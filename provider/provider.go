@@ -94,6 +94,7 @@ func Provider() *schema.Provider {
 			"harbor_project_member_groups": dataProjectMemberGroups(),
 			"harbor_project_member_users":  dataProjectMemberUsers(),
 			"harbor_users":                 dataUsers(),
+			"harbor_scanner":               dataScanner(),
 		},
 
 		ConfigureFunc: providerConfigure,
