@@ -49,6 +49,7 @@ resource "harbor_scanner" "main" {
 ### Authentication
 
 `auth` defines how Harbor sends the `access_credential` with each request to the scanner adapter:
+
 - `Basic`: the credential is `username:password`, Harbor sends it base64 encoded in the `Authorization: Basic` header.
 - `Bearer`: the credential is a token, Harbor sends it in the `Authorization: Bearer` header.
 - `APIKey`: the credential is an API key, Harbor sends it in the `X-ScannerAdapter-API-Key` header.
@@ -92,6 +93,7 @@ The default scanner can't be disabled. When it is destroyed, Harbor doesn't make
 - `uuid` (String) The unique identifier of the scanner.
 
 ## Import
+
 Import is supported using the following syntax with the `scanner` `uuid`:
 
 ```shell
