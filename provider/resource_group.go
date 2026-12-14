@@ -3,6 +3,7 @@ package provider
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/goharbor/terraform-provider-harbor/client"
 	"github.com/goharbor/terraform-provider-harbor/models"
@@ -17,18 +18,25 @@ func resourceGroup() *schema.Resource {
 				Required: true,
 				ForceNew: true,
 			},
+			// Harbor can only rename a user group, so a new group_type or
+			// ldap_group_dn needs a new group.
 			"group_type": {
 				Type:     schema.TypeInt,
 				Required: true,
+				ForceNew: true,
 			},
 			"ldap_group_dn": {
 				Type:     schema.TypeString,
 				Optional: true,
+				ForceNew: true,
+				// Harbor stores LDAP DNs in lower case.
+				DiffSuppressFunc: func(k, old, new string, d *schema.ResourceData) bool {
+					return strings.EqualFold(old, new)
+				},
 			},
 		},
 		Create: resourceGroupCreate,
 		Read:   resourceGroupRead,
-		Update: resourceGroupUpdate,
 		Delete: resourceGroupDelete,
 		Importer: &schema.ResourceImporter{
 			State: schema.ImportStatePassthrough,
@@ -73,12 +81,9 @@ func resourceGroupRead(d *schema.ResourceData, m interface{}) error {
 
 	d.Set("group_name", jsonData.Groupname)
 	d.Set("group_type", jsonData.GroupType)
+	d.Set("ldap_group_dn", jsonData.LdapGroupDn)
 
 	return nil
-}
-
-func resourceGroupUpdate(d *schema.ResourceData, m interface{}) error {
-	return resourceGroupRead(d, m)
 }
 
 func resourceGroupDelete(d *schema.ResourceData, m interface{}) error {
