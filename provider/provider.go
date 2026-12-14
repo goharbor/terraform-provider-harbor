@@ -108,6 +108,11 @@ func providerConfigure(d *schema.ResourceData) (interface{}, error) {
 		url = d.Get("url").(string)
 	}
 	if url == "" {
+		// The url may be the attribute of a resource that does not exist yet.
+		// It is then unknown during the plan, and known when the provider is configured again for the apply.
+		if raw := d.GetRawConfig(); !raw.IsNull() && raw.IsKnown() && !raw.GetAttr("url").IsKnown() {
+			return client.NewUnconfiguredClient(), nil
+		}
 		return nil, fmt.Errorf("url is required and must be provided in the provider config or the HARBOR_URL environment variable")
 	}
 
