@@ -30,3 +30,9 @@ description: |-
 ### Environment variables
 
 The provider can also be configured via environment variables: `HARBOR_URL`, `HARBOR_USERNAME`, `HARBOR_PASSWORD`, `HARBOR_SESSION_ID`.
+
+### Harbor created in the same configuration
+
+The `url` can be the attribute of a resource that creates the Harbor instance, such as a managed registry. It is then unknown during the first plan: the provider accepts it, and gets the real value when Terraform configures it again for the apply, once the instance exists.
+
+While the `url` is unknown, the provider cannot reach Harbor: a data source, an `import` block or the refresh of an existing resource fails with an explicit error.
