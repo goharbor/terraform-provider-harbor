@@ -2,6 +2,7 @@ package provider
 
 import (
 	"fmt"
+	"strconv"
 	"testing"
 
 	"github.com/goharbor/terraform-provider-harbor/client"
@@ -33,6 +34,11 @@ func testAccCheckGCDestroy(s *terraform.State) error {
 }
 
 func TestAccGCUpdate(t *testing.T) {
+	// Harbor supports delete_tag since 2.15.0. Older versions ignore it and
+	// never return it, so it is only set from 2.15.0 on and reads back false
+	// before.
+	deleteTag := compareVersion(getTestHarborVersion(), "2.15.0") >= 0
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { testAccPreCheck(t) },
 		Providers:    testAccProviders,
@@ -47,7 +53,7 @@ func TestAccGCUpdate(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccCheckGCUpdate(),
+				Config: testAccCheckGCUpdate(deleteTag),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckResourceExists(harborGCMain),
 					resource.TestCheckResourceAttr(
@@ -55,26 +61,26 @@ func TestAccGCUpdate(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						harborGCMain, "delete_untagged", "true"),
 					resource.TestCheckResourceAttr(
-						harborGCMain, "delete_tag", "true"),
+						harborGCMain, "delete_tag", strconv.FormatBool(deleteTag)),
 				),
 			},
 			{
-				Config:             testAccCheckGCSchedulePresetLower(),
+				Config:             testAccCheckGCSchedulePresetLower(deleteTag),
 				PlanOnly:           true,
 				ExpectNonEmptyPlan: false,
 			},
 			{
-				Config:             testAccCheckGCSchedulePresetUpper(),
+				Config:             testAccCheckGCSchedulePresetUpper(deleteTag),
 				PlanOnly:           true,
 				ExpectNonEmptyPlan: false,
 			},
 			{
-				Config:             testAccCheckGCScheduleCronMatchingPreset(),
+				Config:             testAccCheckGCScheduleCronMatchingPreset(deleteTag),
 				PlanOnly:           true,
 				ExpectNonEmptyPlan: false,
 			},
 			{
-				Config: testAccCheckGCScheduleCustomCron(),
+				Config: testAccCheckGCScheduleCustomCron(deleteTag),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckResourceExists(harborGCMain),
 					resource.TestCheckResourceAttr(
@@ -93,53 +99,66 @@ func testAccCheckGCBasic() string {
 	`
 }
 
-func testAccCheckGCUpdate() string {
-	return `
+func testAccCheckGCUpdate(deleteTag bool) string {
+	return fmt.Sprintf(`
 	resource "harbor_garbage_collection" "main" {
 		schedule        = "Hourly"
 		delete_untagged = true
-		delete_tag      = true
 		workers 			  = 2
+		%s
 	}
-	`
+	`, testAccGCDeleteTag(deleteTag))
 }
 
-func testAccCheckGCSchedulePresetLower() string {
-	return `
+func testAccCheckGCSchedulePresetLower(deleteTag bool) string {
+	return fmt.Sprintf(`
 	resource "harbor_garbage_collection" "main" {
 		schedule        = "hourly"
 		delete_untagged = true
 		workers         = 2
+		%s
 	}
-	`
+	`, testAccGCDeleteTag(deleteTag))
 }
 
-func testAccCheckGCSchedulePresetUpper() string {
-	return `
+func testAccCheckGCSchedulePresetUpper(deleteTag bool) string {
+	return fmt.Sprintf(`
 	resource "harbor_garbage_collection" "main" {
 		schedule        = "HOURLY"
 		delete_untagged = true
 		workers         = 2
+		%s
 	}
-	`
+	`, testAccGCDeleteTag(deleteTag))
 }
 
-func testAccCheckGCScheduleCronMatchingPreset() string {
-	return `
+func testAccCheckGCScheduleCronMatchingPreset(deleteTag bool) string {
+	return fmt.Sprintf(`
 	resource "harbor_garbage_collection" "main" {
 		schedule        = "0 0 * * * *"
 		delete_untagged = true
 		workers         = 2
+		%s
 	}
-	`
+	`, testAccGCDeleteTag(deleteTag))
 }
 
-func testAccCheckGCScheduleCustomCron() string {
-	return `
+func testAccCheckGCScheduleCustomCron(deleteTag bool) string {
+	return fmt.Sprintf(`
 	resource "harbor_garbage_collection" "main" {
 		schedule        = "0 5 4 * * *"
 		delete_untagged = true
 		workers         = 2
+		%s
 	}
-	`
+	`, testAccGCDeleteTag(deleteTag))
+}
+
+// testAccGCDeleteTag returns the delete_tag line of the configs, or nothing
+// when the Harbor under test does not support it.
+func testAccGCDeleteTag(deleteTag bool) string {
+	if !deleteTag {
+		return ""
+	}
+	return "delete_tag      = true"
 }
