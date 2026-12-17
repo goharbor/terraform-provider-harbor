@@ -2,6 +2,7 @@ package provider
 
 import (
 	"fmt"
+	"os"
 	"testing"
 
 	"github.com/goharbor/terraform-provider-harbor/client"
@@ -51,9 +52,9 @@ func TestAccRegistryWriteOnlySecret(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						harborRegistryMain, "name", "docker-hub-test-reg-wo"),
 					resource.TestCheckResourceAttr(
-						harborRegistryMain, "access_id", "registryUser"),
-					resource.TestCheckResourceAttr(
-						harborRegistryMain, "access_secret", ""),
+						harborRegistryMain, "access_id", os.Getenv("HARBOR_USERNAME")),
+					resource.TestCheckNoResourceAttr(
+						harborRegistryMain, "access_secret"),
 					resource.TestCheckNoResourceAttr(
 						harborRegistryMain, "access_secret_wo"),
 					resource.TestCheckResourceAttr(
@@ -123,15 +124,19 @@ func testAccCheckRegistryUpdate() string {
 }
 
 func testAccCheckRegistryWriteOnlySecret(name string, secretVersion int) string {
-	endpoint := "https://hub.docker.com"
+	// This endpoint must be reachable from Harbor pods, not only from the test runner.
+	endpoint := os.Getenv("HARBOR_REGISTRY_TEST_ENDPOINT")
+	if endpoint == "" {
+		endpoint = "http://my-release-harbor-core"
+	}
 	return fmt.Sprintf(`
 	resource "harbor_registry" "main" {
-		provider_name            = "docker-hub"
+		provider_name            = "harbor"
 		name                     = "%s"
 		endpoint_url             = "%s"
-		access_id                = "registryUser"
-		access_secret_wo         = "registrySecret%d"
+		access_id                = %q
+		access_secret_wo         = %q
 		access_secret_wo_version = %d
 	  }
-	`, name, endpoint, secretVersion, secretVersion)
+	`, name, endpoint, os.Getenv("HARBOR_USERNAME"), os.Getenv("HARBOR_PASSWORD"), secretVersion)
 }
