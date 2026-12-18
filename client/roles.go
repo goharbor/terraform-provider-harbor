@@ -9,14 +9,20 @@ import (
 
 // RoleBody builds a role request body from Terraform resource data.
 func RoleBody(d *schema.ResourceData) (models.RoleBody, error) {
-	perms, err := rolePermissions(d.Get("permissions").([]interface{}))
+	raw, ok := d.Get("permissions").([]interface{})
+	if !ok {
+		return models.RoleBody{}, fmt.Errorf("invalid permissions")
+	}
+	perms, err := rolePermissions(raw)
 	if err != nil {
 		return models.RoleBody{}, err
 	}
 
+	name, _ := d.Get("name").(string)
+	description, _ := d.Get("description").(string)
 	body := models.RoleBody{
-		Name:        d.Get("name").(string),
-		Description: d.Get("description").(string),
+		Name:        name,
+		Description: description,
 		Permissions: perms,
 	}
 	return body, nil
@@ -37,7 +43,11 @@ func rolePermissions(raw []interface{}) ([]models.RolePermissionBody, error) {
 		if !ok {
 			return nil, fmt.Errorf("invalid permission namespace")
 		}
-		access, err := roleAccess(pm["access"].([]interface{}))
+		accessRaw, ok := pm["access"].([]interface{})
+		if !ok {
+			return nil, fmt.Errorf("invalid permission access")
+		}
+		access, err := roleAccess(accessRaw)
 		if err != nil {
 			return nil, err
 		}

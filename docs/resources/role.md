@@ -39,13 +39,11 @@ resource "harbor_role" "custom-role" {
 ### Optional
 
 - `description` (String) Human-readable description of the role.
-- `permissions` (Block List) Permissions for the role. (see [below for nested schema](#nestedblock--permissions))
+- `permissions` (Block List) Permissions for the role. (see [below for nested schema](#nested-schema-for-permissions))
 
 ### Read-Only
 
 - `id` (String) The ID of this role.
-
-<a id="nestedblock--permissions"></a>
 
 ### Nested Schema for `permissions`
 
@@ -53,9 +51,7 @@ Required:
 
 - `kind` (String) The kind of the permission.
 - `namespace` (String) The namespace of the permission.
-- `access` (Block List) (see [below for nested schema](#nestedblock--permissions--access))
-
-<a id="nestedblock--permissions--access"></a>
+- `access` (Block List) (see [below for nested schema](#nested-schema-for-permissionsaccess))
 
 ### Nested Schema for `permissions.access`
 

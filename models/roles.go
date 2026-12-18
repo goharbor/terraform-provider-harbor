@@ -5,9 +5,9 @@ var PathRoles = "/roles"
 // RoleBody is the request/response body for Harbor roles.
 type RoleBody struct {
 	ID          int                  `json:"id,omitempty"`
-	Name        string               `json:"name,omitempty"`
-	Description string               `json:"description,omitempty"`
-	Permissions []RolePermissionBody `json:"permissions,omitempty"`
+	Name        string               `json:"name"`
+	Description string               `json:"description"`
+	Permissions []RolePermissionBody `json:"permissions"`
 }
 
 type RolePermissionBody struct {
