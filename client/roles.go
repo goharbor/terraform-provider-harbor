@@ -1,49 +1,79 @@
 package client
 
 import (
+	"fmt"
+
 	"github.com/goharbor/terraform-provider-harbor/models"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 // RoleBody builds a role request body from Terraform resource data.
-func RoleBody(d *schema.ResourceData) models.RoleBody {
+func RoleBody(d *schema.ResourceData) (models.RoleBody, error) {
+	perms, err := rolePermissions(d.Get("permissions").([]interface{}))
+	if err != nil {
+		return models.RoleBody{}, err
+	}
+
 	body := models.RoleBody{
 		Name:        d.Get("name").(string),
 		Description: d.Get("description").(string),
-		Permissions: rolePermissions(d.Get("permissions").([]interface{})),
+		Permissions: perms,
 	}
-	return body
+	return body, nil
 }
 
-func rolePermissions(raw []interface{}) []models.RolePermissionBody {
+func rolePermissions(raw []interface{}) ([]models.RolePermissionBody, error) {
 	perms := make([]models.RolePermissionBody, 0, len(raw))
 	for _, p := range raw {
 		pm, ok := p.(map[string]interface{})
 		if !ok {
-			continue
+			return nil, fmt.Errorf("invalid permission entry")
 		}
-		perm := models.RolePermissionBody{
-			Kind:      pm["kind"].(string),
-			Namespace: pm["namespace"].(string),
-			Access:    roleAccess(pm["access"].([]interface{})),
+		kind, ok := pm["kind"].(string)
+		if !ok {
+			return nil, fmt.Errorf("invalid permission kind")
 		}
-		perms = append(perms, perm)
+		namespace, ok := pm["namespace"].(string)
+		if !ok {
+			return nil, fmt.Errorf("invalid permission namespace")
+		}
+		access, err := roleAccess(pm["access"].([]interface{}))
+		if err != nil {
+			return nil, err
+		}
+		perms = append(perms, models.RolePermissionBody{
+			Kind:      kind,
+			Namespace: namespace,
+			Access:    access,
+		})
 	}
-	return perms
+	return perms, nil
 }
 
-func roleAccess(raw []interface{}) []models.RoleAccessBody {
+func roleAccess(raw []interface{}) ([]models.RoleAccessBody, error) {
 	acc := make([]models.RoleAccessBody, 0, len(raw))
 	for _, a := range raw {
 		am, ok := a.(map[string]interface{})
 		if !ok {
-			continue
+			return nil, fmt.Errorf("invalid access entry")
+		}
+		resource, ok := am["resource"].(string)
+		if !ok {
+			return nil, fmt.Errorf("invalid access resource")
+		}
+		action, ok := am["action"].(string)
+		if !ok {
+			return nil, fmt.Errorf("invalid access action")
+		}
+		effect, ok := am["effect"].(string)
+		if !ok {
+			return nil, fmt.Errorf("invalid access effect")
 		}
 		acc = append(acc, models.RoleAccessBody{
-			Resource: am["resource"].(string),
-			Action:   am["action"].(string),
-			Effect:   am["effect"].(string),
+			Resource: resource,
+			Action:   action,
+			Effect:   effect,
 		})
 	}
-	return acc
+	return acc, nil
 }

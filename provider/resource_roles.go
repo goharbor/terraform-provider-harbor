@@ -71,7 +71,10 @@ func resourceRoles() *schema.Resource {
 func resourceRolesCreate(d *schema.ResourceData, m interface{}) error {
 	apiClient := m.(*client.Client)
 
-	body := client.RoleBody(d)
+	body, err := client.RoleBody(d)
+	if err != nil {
+		return err
+	}
 
 	_, header, _, err := apiClient.SendRequest("POST", models.PathRoles, &body, 201)
 	if err != nil {
@@ -112,9 +115,12 @@ func resourceRolesRead(d *schema.ResourceData, m interface{}) error {
 func resourceRolesUpdate(d *schema.ResourceData, m interface{}) error {
 	apiClient := m.(*client.Client)
 
-	body := client.RoleBody(d)
+	body, err := client.RoleBody(d)
+	if err != nil {
+		return err
+	}
 
-	_, _, _, err := apiClient.SendRequest("PUT", models.PathRoles+"/"+d.Id(), body, 200)
+	_, _, _, err = apiClient.SendRequest("PUT", models.PathRoles+"/"+d.Id(), body, 200)
 	if err != nil {
 		return err
 	}
