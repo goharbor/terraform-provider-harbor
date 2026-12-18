@@ -10,6 +10,7 @@ var PathPurgeAudit = "/system/purgeaudit/schedule"
 
 type JobParameters struct {
 	DeleteUntagged     bool   `json:"delete_untagged,omitempty"`
+	DeleteTag          bool   `json:"delete_tag,omitempty"`
 	AuditRetentionHour int    `json:"audit_retention_hour,omitempty"`
 	IncludeOperations  string `json:"include_operations,omitempty"`
 	IncludeEventTypes  string `json:"include_event_types,omitempty"`
@@ -31,6 +32,7 @@ type SystemBody struct {
 	UpdateTime    time.Time `json:"update_time,omitempty"`
 	Parameters    struct {
 		DeleteUntagged     bool   `json:"delete_untagged,omitempty"`
+		DeleteTag          bool   `json:"delete_tag,omitempty"`
 		AuditRetentionHour int    `json:"audit_retention_hour,omitempty"`
 		IncludeOperations  string `json:"include_operations,omitempty"`
 		IncludeEventTypes  string `json:"include_event_types,omitempty"`
@@ -53,4 +55,16 @@ type ScannerBody struct {
 	UseInternalAddr bool      `json:"use_internal_addr,omitempty"`
 	CreateTime      time.Time `json:"create_time,omitempty"`
 	UpdateTime      time.Time `json:"update_time,omitempty"`
+}
+
+// ScannerBodyPost is sent without omitempty, as Harbor replaces every field of a scanner on update.
+type ScannerBodyPost struct {
+	Name             string `json:"name"`
+	Description      string `json:"description"`
+	URL              string `json:"url"`
+	Auth             string `json:"auth"`
+	AccessCredential string `json:"access_credential"`
+	SkipCertVerify   bool   `json:"skip_certVerify"`
+	UseInternalAddr  bool   `json:"use_internal_addr"`
+	Disabled         bool   `json:"disabled"`
 }

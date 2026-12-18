@@ -22,9 +22,10 @@ func resourceRetention() *schema.Resource {
 				Optional: true,
 			},
 			"scope": {
-				Type:     schema.TypeString,
-				Required: true,
-				ForceNew: true,
+				Type:             schema.TypeString,
+				Required:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: suppressRetentionScopeDiff,
 			},
 			"rule": {
 				Type:     schema.TypeList,
@@ -104,8 +105,8 @@ func resourceRetentionCreate(d *schema.ResourceData, m interface{}) error {
 	body := client.GetRententionBody(d)
 	id := ""
 
-	_, headers, _, err := apiClient.SendRequest("POST", models.PathRetentions, body, 201)
-	if err != nil {
+	_, headers, _, createErr := apiClient.SendRequest("POST", models.PathRetentions, body, 201)
+	if createErr != nil {
 		project_id := strconv.Itoa(body.Scope.Ref)
 		resp, _, _, err := apiClient.SendRequest("GET", models.PathProjects+"/"+project_id, nil, 200)
 		if err != nil {
@@ -117,6 +118,11 @@ func resourceRetentionCreate(d *schema.ResourceData, m interface{}) error {
 
 		if err != nil {
 			return err
+		}
+		// Only a project that already has a retention policy can be updated. Without one the
+		// POST failed for another reason, such as an invalid payload, so report that error.
+		if jsonData.Metadata.RetentionId == "" {
+			return createErr
 		}
 		_, _, _, err = apiClient.SendRequest("PUT", models.PathRetentions+"/"+jsonData.Metadata.RetentionId, body, 200)
 		if err != nil {
@@ -213,6 +219,12 @@ func resourceRetentionDelete(d *schema.ResourceData, m interface{}) error {
 		return err
 	}
 	return nil
+}
+
+// suppressRetentionScopeDiff treats "N" and "/projects/N" as the same scope.
+// Read always stores the "/projects/N" form, while the scope can be set to a plain project ID.
+func suppressRetentionScopeDiff(_, old, new string, _ *schema.ResourceData) bool {
+	return strings.TrimPrefix(old, models.PathProjects+"/") == strings.TrimPrefix(new, models.PathProjects+"/")
 }
 
 func resolveScope(model models.Retention) interface{} {

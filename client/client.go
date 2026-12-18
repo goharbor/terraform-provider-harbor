@@ -39,8 +39,18 @@ func NewClient(url string, username string, password string, sessionId string, b
 	}
 }
 
+// NewUnconfiguredClient creates a client for a provider whose url is not known yet.
+// Every request fails: nothing can be read from Harbor before its url is known.
+func NewUnconfiguredClient() *Client {
+	return &Client{}
+}
+
 // sendRequestWithHeaders sends a http request with specified additional headers
 func (c *Client) sendRequestWithHeaders(method string, path string, payload interface{}, extraHeaders http.Header) (resp *http.Response, err error) {
+	if c.url == "" {
+		return nil, fmt.Errorf("the provider url is not known yet: it depends on a resource that has to be created first")
+	}
+
 	url := c.url + path
 	client := &http.Client{}
 
