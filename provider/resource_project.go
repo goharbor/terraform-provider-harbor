@@ -242,6 +242,9 @@ func resourceProjectRead(d *schema.ResourceData, m interface{}) error {
 
 	proxyCacheFilterPattern := jsonData.Metadata.ProxyCacheFilterPattern
 	proxyCacheFilterKind := jsonData.Metadata.ProxyCacheFilterKind
+	if proxyCacheFilterKind == "" {
+		proxyCacheFilterKind = "doublestar"
+	}
 
 	d.Set("name", jsonData.Name)
 	d.Set("project_id", jsonData.ProjectID)
