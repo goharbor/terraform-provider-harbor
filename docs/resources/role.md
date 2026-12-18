@@ -3,7 +3,7 @@
 page_title: "harbor_role Resource - terraform-provider-harbor"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # harbor_role (Resource)
