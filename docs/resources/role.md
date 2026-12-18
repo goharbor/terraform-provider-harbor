@@ -46,6 +46,7 @@ resource "harbor_role" "custom-role" {
 - `id` (String) The ID of this role.
 
 <a id="nestedblock--permissions"></a>
+
 ### Nested Schema for `permissions`
 
 Required:
@@ -55,6 +56,7 @@ Required:
 - `access` (Block List) (see [below for nested schema](#nestedblock--permissions--access))
 
 <a id="nestedblock--permissions--access"></a>
+
 ### Nested Schema for `permissions.access`
 
 Required:
@@ -64,6 +66,7 @@ Required:
 - `effect` (String) The effect of the access.
 
 ## Import
+
 Import is supported using the following syntax with the `role` `id`:
 
 ```shell
