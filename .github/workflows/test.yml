@@ -6,6 +6,8 @@ on:
   pull_request:
     paths-ignore:
       - 'README.md'
+      - 'AGENTS.md'
+      - 'CONTRIBUTING.md'
       - 'docs/**'
       - 'examples/**'
       - 'templates/**'
@@ -15,6 +17,8 @@ on:
       - "release/**"
     paths-ignore:
       - 'README.md'
+      - 'AGENTS.md'
+      - 'CONTRIBUTING.md'
       - 'docs/**'
       - 'examples/**'
       - 'templates/**'
