@@ -98,15 +98,10 @@ jobs:
     - name: Create kind cluster
       uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
       with:
-        version: v0.27.0
-        node_image: kindest/node:v1.32.2
-        cluster_name: kind-cluster-v1.32.2
+        version: v0.33.0
+        node_image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+        cluster_name: harbor-ci
         config: kind-cluster.yaml
-    
-    - name: Install Nginx ingress controller
-      run: |
-        kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.10.0/deploy/static/provider/kind/deploy.yaml
-        kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=120s
 
     - name: Install OpenLDAP test container
       run: |
@@ -132,9 +127,10 @@ jobs:
         helm repo add harbor https://helm.goharbor.io
         helm install my-release \
           --set harborAdminPassword="$HARBOR_PASSWORD" \
+          --set expose.type=nodePort \
           --set expose.tls.enabled="false" \
-          --set expose.ingress.hosts.core="harbor.local" \
-          --set expose.ingress.hosts.notary="harbor.local" \
+          --set expose.nodePort.ports.http.nodePort=30002 \
+          --set externalURL="$HARBOR_URL" \
           harbor/harbor --version ${{ matrix.harbor }}
 
         # get harbor app version
