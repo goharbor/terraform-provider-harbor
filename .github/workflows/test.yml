@@ -83,13 +83,13 @@ jobs:
       matrix:
         # list whatever Terraform versions here you would like to support
         terraform:
-          - '1.14.*'
-          - '1.13.*'
-          - '1.12.*'
+          - '1.17.*'
+          - '1.16.*'
+          - '1.15.*'
         harbor:
+          - '1.20.*' # harbor 2.16
           - '1.19.*' # harbor 2.15
           - '1.18.*' # harbor 2.14
-          - '1.17.*' # harbor 2.13
     steps:
 
     - name: Check out code into the Go module directory
