@@ -94,6 +94,10 @@ func TestAccProjectUpdate(t *testing.T) {
 }
 
 func TestAccProjectProxyCacheFilter(t *testing.T) {
+	if version := getTestHarborVersion(); version != "" && compareVersion(version, "2.16.0") < 0 {
+		t.Skip("Proxy cache repository filters require Harbor >= 2.16.0")
+	}
+
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { testAccPreCheck(t) },
 		Providers:    testAccProviders,
