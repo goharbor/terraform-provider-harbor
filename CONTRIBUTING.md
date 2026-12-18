@@ -21,6 +21,7 @@ Write terraform acceptance tests so resources can be tested against a test insta
 Create meaningful Pull Request titles and link issues as we use these to create release notes.
 
 ### Sign your commits (DCO)
+
 As a Harbor project, this repository requires the [DCO (Developer Certificate of Origin)](https://developercertificate.org/).
 Every commit must include a `Signed-off-by` line.
 It certifies that you wrote the change or have the right to submit it.
