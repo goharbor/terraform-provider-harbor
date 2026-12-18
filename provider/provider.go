@@ -76,6 +76,7 @@ func Provider() *schema.Provider {
 			"harbor_user":                   resourceUser(),
 			"harbor_group":                  resourceGroup(),
 			"harbor_registry":               resourceRegistry(),
+			"harbor_role":                   resourceRoles(),
 			"harbor_replication":            resourceReplication(),
 			"harbor_retention_policy":       resourceRetention(),
 			"harbor_garbage_collection":     resourceGC(),
