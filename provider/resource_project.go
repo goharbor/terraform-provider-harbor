@@ -3,6 +3,7 @@ package provider
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -70,6 +71,11 @@ func resourceProject() *schema.Resource {
 				Default:  false,
 			},
 			"force_destroy": {
+				Type:     schema.TypeBool,
+				Optional: true,
+				Default:  false,
+			},
+			"adopt_existing": {
 				Type:     schema.TypeBool,
 				Optional: true,
 				Default:  false,
@@ -146,6 +152,17 @@ func resourceProjectCreate(d *schema.ResourceData, m interface{}) error {
 		return err
 	}
 
+	if d.Get("adopt_existing").(bool) {
+		id, err := findProjectID(apiClient, d.Get("name").(string))
+		if err != nil {
+			return err
+		}
+		if id != "" {
+			d.SetId(id)
+			return resourceProjectUpdate(d, m)
+		}
+	}
+
 	_, headers, _, err := apiClient.SendRequest("POST", models.PathProjects, body, 201)
 	if err != nil {
 		return err
@@ -169,6 +186,27 @@ func resourceProjectCreate(d *schema.ResourceData, m interface{}) error {
 	}
 
 	return resourceProjectRead(d, m)
+}
+
+// findProjectID returns the ID of the project with this exact name, or an empty string when there is none.
+func findProjectID(apiClient *client.Client, name string) (string, error) {
+	resp, _, _, err := apiClient.SendRequest("GET", models.PathProjects+"?q="+url.QueryEscape("name="+name), nil, 200)
+	if err != nil {
+		return "", err
+	}
+
+	var projects []models.ProjectsBodyResponses
+	if err := json.Unmarshal([]byte(resp), &projects); err != nil {
+		return "", err
+	}
+
+	for _, project := range projects {
+		if project.Name == name {
+			return models.PathProjects + "/" + strconv.Itoa(project.ProjectID), nil
+		}
+	}
+
+	return "", nil
 }
 
 func resourceProjectRead(d *schema.ResourceData, m interface{}) error {
