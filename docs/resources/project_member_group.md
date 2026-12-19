@@ -73,16 +73,22 @@ attribute to ensure Terraform creates the group before the membership.
 
 - `group_id` (Number) Numeric id of an existing Harbor usergroup. When set, the
   provider skips the name/DN lookup entirely and attaches the member by id.
+  Changing this forces a new resource.
 - `group_name` (String) Name of the group member. A name alone identifies an
   existing Harbor usergroup of the specified type, including `ldap`.
   For `ldap` it is populated from the
   backing usergroup after create/read and tracks whatever short name Harbor
   returns; a distinguished name supplied here is accepted for back-compat.
+  Changing this forces a new resource.
 - `ldap_group_dn` (String) Distinguished name of the LDAP group. Preferred
   input for `type = "ldap"`. The provider resolves the DN against
   `/usergroups`, adopts an existing entry when present, and creates one when
   absent. The backing usergroup is never deleted on resource destroy, since it
-  may be shared across projects.
+  may be shared across projects. Changing this forces a new resource.
+
+Only `role` is mutable in place: Harbor's members API `PUT` updates the role
+and nothing else, so changing which usergroup a member points at destroys and
+recreates the membership.
 
 ### Read-Only
 

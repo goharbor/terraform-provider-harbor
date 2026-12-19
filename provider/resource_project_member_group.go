@@ -23,6 +23,7 @@ func resourceMembersGroup() *schema.Resource {
 				Type:     schema.TypeString,
 				Optional: true,
 				Computed: true,
+				ForceNew: true,
 				// Back-compat: older configurations put an LDAP DN directly
 				// into group_name. The current Read populates group_name with
 				// the short form returned by the /usergroups endpoint, which
@@ -38,10 +39,16 @@ func resourceMembersGroup() *schema.Resource {
 				ForceNew:     true,
 				AtLeastOneOf: []string{"group_id", "group_name", "ldap_group_dn"},
 			},
+			// group_name, group_id, ldap_group_dn and type all identify the
+			// backing usergroup. The members API PUT only mutates the role, so
+			// any identity change must destroy and recreate the membership;
+			// an in-place update would PUT the role again and silently leave
+			// the member attached to the old usergroup.
 			"ldap_group_dn": {
 				Type:     schema.TypeString,
 				Optional: true,
 				Computed: true,
+				ForceNew: true,
 			},
 			"member_id": {
 				Type:     schema.TypeInt,
